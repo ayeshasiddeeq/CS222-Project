@@ -1,0 +1,5 @@
+# Normalise line endings so Windows and Mac/Linux edits don't show as whole-file changes
+* text=auto
+*.cpp text eol=lf
+*.h   text eol=lf
+*.md  text eol=lf

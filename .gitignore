@@ -1,0 +1,31 @@
+# Build output
+tdm
+tdm.exe
+*.exe
+*.o
+*.obj
+*.out
+build/
+bin/
+obj/
+Debug/
+Release/
+x64/
+cmake-build-*/
+
+# IDE / editor files (each person's settings stay on their own machine)
+.vs/
+.vscode/
+.idea/
+*.user
+*.suo
+*.layout
+*.depend
+*.dev
+
+# OS junk
+.DS_Store
+Thumbs.db
+
+# Runtime data written by the program (sample data lives in data/sample/)
+data/*.txt

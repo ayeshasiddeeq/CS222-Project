@@ -1,0 +1,7 @@
+NEXT_ID|7
+1|Semester Project|Task Dependency Manager|1|18/12/2026|0|1|0
+2|Design structs|Shared Task struct and headers|1|12/12/2026|1|2|1
+3|Task store|HashMap + CRUD|2|13/12/2026|2|0|1
+4|Dependency graph|Adjacency list + cycles|2|14/12/2026|2|0|1
+5|File handling|Save and load|3|15/12/2026|1|0|1
+6|Report|Documentation and screenshots|2|17/12/2026|2|0|1
