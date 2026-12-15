@@ -1,5 +1,6 @@
 // SHARED FILE
 #include "Input.h"
+#include <cstdlib>
 #include <iostream>
 #include <limits>
 
@@ -9,7 +10,10 @@ std::string readLine(const std::string& prompt, bool allowEmpty) {
     std::string s;
     while (true) {
         std::cout << prompt;
-        if (!std::getline(std::cin, s)) return "";
+        if (!std::getline(std::cin, s)) {
+            std::cout << "\nInput ended. Exiting.\n";
+            std::exit(0);
+        }
         for (char& c : s) if (c == '|') c = '/';   // '|' is our file separator
         if (!s.empty() || allowEmpty) return s;
         std::cout << "  Input cannot be empty.\n";
@@ -40,7 +44,7 @@ Date readDate(const std::string& prompt, bool allowEmpty) {
 
 bool confirm(const std::string& prompt) {
     std::string s = readLine(prompt + " (y/n): ");
-    return s[0] == 'y' || s[0] == 'Y';
+    return !s.empty() && (s[0] == 'y' || s[0] == 'Y');
 }
 
 void pause() {
