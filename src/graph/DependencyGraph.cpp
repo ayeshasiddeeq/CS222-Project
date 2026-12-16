@@ -121,9 +121,36 @@ void DependencyGraph::grow(int minCapacity) {
 }
 
 void DependencyGraph::display(const TaskStore& store) const {
-    (void)store;
-    std::cout << "(dependency graph not implemented yet)\n"; // TODO(B)
+    if (vertexCount == 0) {
+        std::cout << "No tasks yet.\n";
+        return;
+    }
+    std::cout << "\n--- Dependencies (A -> B means A must finish before B) ---\n";
+    bool foundAny = false;
+    for (int id = 1; id < capacity; id++) {
+        if (!vertices[id].used || vertices[id].outEdge.isEmpty()) {
+            continue;
+        }
+        foundAny = true;
+        const Task* t = store.find(id);
+        std::cout << "[" << id << "] " << (t ? t->title : "?") << "  ->  ";
+
+        bool first = true;
+        for (LinkedList<int>::Node* n = vertices[id].outEdge.begin(); n != nullptr; n = n->next) {
+            const Task* d = store.find(n->data);
+            if (!first) {
+                std::cout << ", ";
+            }
+            std::cout << "[" << n->data << "] " << (d ? d->title : "?");
+            first = false;
+        }
+        std::cout << "\n";
+    }
+    if (!foundAny) {
+        std::cout << "No dependencies added yet.\n";
+    }
 }
+
 
 LinkedList<Edge> DependencyGraph::getAllEdges() const {
     LinkedList<Edge> edges;
