@@ -27,10 +27,82 @@ void App::dependencyMenu() {
     }
 }
 
-void App::addDependencyFlow() {
-    // TODO(B): read ids, check store.exists, graph.addDependency,
-    //          on success undo.record(op with type ADD_DEPENDENCY and op.edge)
-    std::cout << "(not implemented yet)\n";
+static void printTaskName(const TaskStore& store, int id) {
+    const Task* t = store.find(id);
+    if (t != nullptr) {
+        std::cout << "[" << id << "] " << t->title;
+    } else {
+        std::cout << "[" << id << "]";
+    }
 }
 
-void App::removeDependencyFlow() { std::cout << "(not implemented yet)\n"; /* TODO(B) */ }
+void App::addDependencyFlow() {
+    std::cout << "\n--- Add dependency ---\n"
+              << "Example: if task 3 must finish before task 5 can start,\n"
+              << "the prerequisite is 3 and the dependent is 5.\n";
+    int pre = Input::readInt("Prerequisite task id (0 to cancel): ", 0, 1000000);
+    if (pre == 0) {
+        return;
+    }
+    int dep = Input::readInt("Dependent task id (0 to cancel): ", 0, 1000000);
+    if (dep == 0) {
+        return;
+    }
+
+    if (!store.exists(pre) || !store.exists(dep)) {
+        std::cout << "Both tasks must exist.\n";
+        return;
+    }
+    if (pre == dep) {
+        std::cout << "A task cannot depend on itself.\n";
+        return;
+    }
+    if (graph.wouldCreateCycle(pre, dep)) {
+        std::cout << "Not added: this would create a circular dependency.\n";
+        return;
+    }
+    if (!graph.addDependency(pre, dep)) {
+        std::cout << "Not added: this dependency already exists.\n";
+        return;
+    }
+
+    Operation op;
+    op.type = OpType::ADD_DEPENDENCY;
+    op.edge.from = pre;
+    op.edge.to = dep;
+    undo.record(op);
+
+    std::cout << "Added: ";
+    printTaskName(store, pre);
+    std::cout << " must finish before ";
+    printTaskName(store, dep);
+    std::cout << ".\n";
+}
+
+void App::removeDependencyFlow() {
+    std::cout << "\n--- Remove dependency ---\n";
+    int pre = Input::readInt("Prerequisite task id (0 to cancel): ", 0, 1000000);
+    if (pre == 0) {
+        return;
+    }
+    int dep = Input::readInt("Dependent task id (0 to cancel): ", 0, 1000000);
+    if (dep == 0) {
+        return;
+    }
+
+    if (!graph.removeDependency(pre, dep)) {
+        std::cout << "There is no dependency " << pre << " -> " << dep << ".\n";
+        return;
+    }
+
+    Operation op;
+    op.type = Op Type::REMOVE_DEPENDENCY;
+    op.edge.from = pre;
+    op.edge.to = dep;
+    undo.record(op);
+
+    std::cout << "Dependency removed.\n";
+}
+
+
+
