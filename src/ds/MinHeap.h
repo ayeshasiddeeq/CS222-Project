@@ -6,12 +6,47 @@
 template <typename T, typename LessThan>
 class MinHeap {
 public:
-    explicit MinHeap(int initialCapacity = 16) { (void)initialCapacity; /* TODO(B) */ }
-    ~MinHeap() { /* TODO(B) */ }
+    MinHeap(int initialCapacity = 16) {
+        if (initialCapacity < 0) {
+            initialCapacity = 1;
+        }
+        capacity = initialCapacity;
+        data = new T[capacity];
+        count = 0;
+    }
+    ~MinHeap() { delete[] data; }
 
-    void push(const T& value) { (void)value; /* TODO(B) append + siftUp, O(log n) */ }
-    bool pop(T& out) { (void)out; return false; /* TODO(B) swap root with last + siftDown, O(log n) */ }
-    bool peek(T& out) const { (void)out; return false; /* TODO(B) */ }
+    MinHeap(const MinHeap&) = delete;
+    MinHeap& operator=(const MinHeap&) = delete;
+
+    void push(const T& value) {
+        if (count == capacity){
+            grow();
+        }
+        data[count] = value;
+        siftUp(count);
+        count++;
+    }
+
+    bool pop(T& out) {
+        if (count == 0) {
+            return false;
+        }
+        out = data[0];
+        count--;
+        if (count > 0) {
+            data[0] = data[count];  //root filled by last value
+            siftDown(0);        //last value sifted down to its appropriate position
+        }
+        return true;
+    }
+    bool peek(T& out) const {
+        if (count == 0) {
+            return false;
+        }
+        out = data[0];
+        return true;
+    }
     bool isEmpty() const { return count == 0; }
     int size() const { return count; }
 
@@ -21,6 +56,45 @@ private:
     int count = 0;
     LessThan less;
 
-    void siftUp(int i) { (void)i; /* TODO(B) */ }
-    void siftDown(int i) { (void)i; /* TODO(B) */ }
+    void siftUp(int i) {    //moves a child node up if parent is greater
+        while (i>0) {
+            int parent = (i-1)/2;
+            if (less(data[i],data[parent])) {
+                swap(data[i],data[parent]);
+                i = parent;
+            }
+            else {
+                break;
+            }
+        }
+    }
+    void siftDown(int i) {      //moves a parent node down if child is smaller
+        while (true) {
+            int left = 2 * i + 1;
+            int right = 2 * i + 2;
+            int smallest = i;
+            if (left < count && less(data[left], data[smallest])) {
+                smallest = left;
+            }
+            if (right < count && less(data[right], data[smallest])) {
+                smallest = right;
+            }
+            if (smallest == i) {
+                break;               }
+            T temp = data[i];
+            data[i] = data[smallest];
+            data[smallest] = temp;
+            i = smallest;
+        }
+    }
+    void grow() {
+        int newCapacity = capacity * 2;
+        T* bigger = new T[newCapacity];
+        for (int i = 0; i < count; i++) {
+            bigger[i] = data[i];
+        }
+        delete[] data;
+        data = bigger;
+        capacity = newCapacity;
+    }
 };

@@ -5,11 +5,82 @@
 
 DependencyGraph::DependencyGraph() {}
 DependencyGraph::~DependencyGraph() { clear(); }
+DependencyGraph::Vertex* DependencyGraph::findVertex(int id) const {
+    if (id <= 0 || id >= capacity) {
+        return nullptr;
+    }
+    return &vertices[id];
+}
+void DependencyGraph::addTask(int id) {
+    if (id <= 0) {
+        return;
+    }
+    if (id >= capacity) {
+        grow(id + 1);
+    }
+    if (!vertices[id].used) {
+        vertices[id].used = true;
+        vertexCount++;
+    }
+}
+LinkedList<Edge> DependencyGraph::removeTask(int id) {
+    LinkedList<Edge> removed;
+    Vertex* v = findVertex(id);
+    if (v == nullptr) {
+        return removed;
+    }
+    for (LinkedList<int>::Node* n = v->outEdge.begin(); n != nullptr; n = n->next) {
+        Edge e;
+        e.from = id;
+        e.to = n->data;
+        removed.pushBack(e);
+        findVertex(n->data)->inEdge.remove(id);
+    }
+    for (LinkedList<int>::Node* n = v->inEdge.begin(); n != nullptr; n = n->next) {
+        Edge e;
+        e.from = n->data;
+        e.to = id;
+        removed.pushBack(e);
+        findVertex(n->data)->outEdge.remove(id);
+    }
 
-void DependencyGraph::addTask(int id) { (void)id; /* TODO(B) */ }
-LinkedList<Edge> DependencyGraph::removeTask(int id) { (void)id; return LinkedList<Edge>(); /* TODO(B) */ }
-bool DependencyGraph::addDependency(int p, int d) { (void)p; (void)d; return false; /* TODO(B) */ }
-bool DependencyGraph::removeDependency(int p, int d) { (void)p; (void)d; return false; /* TODO(B) */ }
+    v->outEdge.clear();
+    v->inEdge.clear();
+    v->used = false;
+    vertexCount--;
+    return removed;
+}
+bool DependencyGraph::addDependency(int p, int d) {
+    if (p == d) {
+        return false;                  // a task cannot depend on itself
+    }
+    Vertex* pre = findVertex(p);
+    Vertex* dep = findVertex(d);
+    if (pre == nullptr || dep == nullptr) {
+        return false;                  // one of the tasks does not exist
+    }
+    if (pre->outEdge.contains(d)) {
+        return false;                  // edge is already there
+    }
+    if (wouldCreateCycle(p, d)) {
+        return false;                  // would make a circular dependency
+    }
+    pre->outEdge.pushBack(d);
+    dep->inEdge.pushBack(p);
+    return true;
+}
+bool DependencyGraph::removeDependency(int p, int d) {
+    Vertex* pre = findVertex(p);
+    Vertex* dep = findVertex(d);
+    if (pre == nullptr || dep == nullptr) {
+        return false;
+    }
+    if (!pre->outEdge.remove(d)) {
+        return false;
+    }
+    dep->inEdge.remove(p);
+    return true;
+}
 bool DependencyGraph::wouldCreateCycle(int p, int d) const { (void)p; (void)d; return false; /* TODO(B) */ }
 LinkedList<int> DependencyGraph::prerequisitesOf(int id) const { (void)id; return LinkedList<int>(); }
 LinkedList<int> DependencyGraph::dependentsOf(int id) const { (void)id; return LinkedList<int>(); }
@@ -17,6 +88,25 @@ LinkedList<int> DependencyGraph::allDependents(int id) const { (void)id; return 
 bool DependencyGraph::hasCycle() const { return false; /* TODO(B) */ }
 bool DependencyGraph::topologicalOrder(LinkedList<int>& order) const { (void)order; return false; }
 LinkedList<int> DependencyGraph::readyTasks(const TaskStore& store) const { (void)store; return LinkedList<int>(); }
+void DependencyGraph::clear() {
+    delete[] vertices;     // each Vertex's lists free their own nodes
+    vertices = nullptr;
+    capacity = 0;
+    vertexCount = 0;
+}
+void DependencyGraph::grow(int minCapacity) {
+    int newCapacity = (capacity == 0) ? 16 : capacity;
+    while (newCapacity < minCapacity) {
+        newCapacity = newCapacity * 2;
+    }
+    Vertex* bigger = new Vertex[newCapacity];
+    for (int i = 0; i < capacity; i++) {
+        bigger[i] = vertices[i];
+    }
+    delete[] vertices;
+    vertices = bigger;
+    capacity = newCapacity;
+}
 
 void DependencyGraph::display(const TaskStore& store) const {
     (void)store;
@@ -24,4 +114,3 @@ void DependencyGraph::display(const TaskStore& store) const {
 }
 
 LinkedList<Edge> DependencyGraph::getAllEdges() const { return LinkedList<Edge>(); /* TODO(B) */ }
-void DependencyGraph::clear() { /* TODO(B) */ }
