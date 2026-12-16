@@ -23,7 +23,33 @@ void DependencyGraph::addTask(int id) {
         vertexCount++;
     }
 }
-LinkedList<Edge> DependencyGraph::removeTask(int id) { (void)id; return LinkedList<Edge>(); /* TODO(B) */ }
+LinkedList<Edge> DependencyGraph::removeTask(int id) {
+    LinkedList<Edge> removed;
+    Vertex* v = findVertex(id);
+    if (v == nullptr) {
+        return removed;
+    }
+    for (LinkedList<int>::Node* n = v->outEdge.begin(); n != nullptr; n = n->next) {
+        Edge e;
+        e.from = id;
+        e.to = n->data;
+        removed.pushBack(e);
+        findVertex(n->data)->inEdge.remove(id);
+    }
+    for (LinkedList<int>::Node* n = v->inEdge.begin(); n != nullptr; n = n->next) {
+        Edge e;
+        e.from = n->data;
+        e.to = id;
+        removed.pushBack(e);
+        findVertex(n->data)->outEdge.remove(id);
+    }
+
+    v->outEdge.clear();
+    v->inEdge.clear();
+    v->used = false;
+    vertexCount--;
+    return removed;
+}
 bool DependencyGraph::addDependency(int p, int d) {
     if (p == d) {
         return false;                  // a task cannot depend on itself
