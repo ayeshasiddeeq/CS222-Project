@@ -6,14 +6,42 @@ template <typename T>
 class LinkedQueue {
 public:
     LinkedQueue() {}
-    ~LinkedQueue() { /* TODO(B) */ }
+    ~LinkedQueue() {
+        T unused;
+        while (dequeue(unused)) {
+        }
+    }
 
-    void enqueue(const T& value) { (void)value; /* TODO(B) O(1) via tail pointer */ }
-    bool dequeue(T& out) { (void)out; return false; /* TODO(B) O(1) */ }
-    bool isEmpty() const { return head == nullptr; }
+    LinkedQueue(const LinkedQueue&) = delete;
+    LinkedQueue& operator=(const LinkedQueue&) = delete;
+
+    void enqueue(const T& value) {
+        Node* newNode = new Node;
+        node->data = value;
+        node->next = nullptr;
+        if (rear == nullptr) {
+            rear = newNode;
+            front = newNode;
+            return;
+        }
+        rear->next = newNode;
+        rear = newNode;
+    }
+    bool dequeue(T& out) {
+        if (front == nullptr) {return false;}
+        Node* temp = front;
+        out = temp->data;
+        front = temp->next;
+        if (front == nullptr) {
+            rear = nullptr;
+        }
+        delete temp;
+        return true;
+    }
+    bool isEmpty() const { return front == nullptr; }
 
 private:
     struct Node { T data; Node* next; };
-    Node* head = nullptr;
-    Node* tail = nullptr;
+    Node* front = nullptr;
+    Node* rear = nullptr;
 };
