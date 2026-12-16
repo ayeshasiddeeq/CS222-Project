@@ -35,7 +35,18 @@ public:
     void clear();
 
 private:
-    struct EdgeNode;  // TODO(B): your choice, e.g. vertex list where each vertex
-    struct Vertex;    //          holds LinkedList<int> out and LinkedList<int> in.
+    struct Vertex {
+        bool used = false;
+        LinkedList<int> outEdge;
+        LinkedList<int> inEdge;
+    };
     Vertex* vertices = nullptr;
+    int capacity = 0;
+    int vertexCount = 0;
+
+    Vertex* findVertex(int id) const;
+    void grow(int minCapacity);
+
+    DependencyGraph(const DependencyGraph&) = delete;
+    DependencyGraph& operator=(const DependencyGraph&) = delete;
 };

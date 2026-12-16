@@ -5,8 +5,24 @@
 
 DependencyGraph::DependencyGraph() {}
 DependencyGraph::~DependencyGraph() { clear(); }
-
-void DependencyGraph::addTask(int id) { (void)id; /* TODO(B) */ }
+DependencyGraph::Vertex* DependencyGraph::findVertex(int id) const {
+    if (id <= 0 || id >= capacity) {
+        return nullptr;
+    }
+    return &vertices[id];
+}
+void DependencyGraph::addTask(int id) {
+    if (id <= 0) {
+        return;
+    }
+    if (id >= capacity) {
+        grow(id + 1);
+    }
+    if (!vertices[id].used) {
+        vertices[id].used = true;
+        vertexCount++;
+    }
+}
 LinkedList<Edge> DependencyGraph::removeTask(int id) { (void)id; return LinkedList<Edge>(); /* TODO(B) */ }
 bool DependencyGraph::addDependency(int p, int d) { (void)p; (void)d; return false; /* TODO(B) */ }
 bool DependencyGraph::removeDependency(int p, int d) { (void)p; (void)d; return false; /* TODO(B) */ }
@@ -17,6 +33,25 @@ LinkedList<int> DependencyGraph::allDependents(int id) const { (void)id; return 
 bool DependencyGraph::hasCycle() const { return false; /* TODO(B) */ }
 bool DependencyGraph::topologicalOrder(LinkedList<int>& order) const { (void)order; return false; }
 LinkedList<int> DependencyGraph::readyTasks(const TaskStore& store) const { (void)store; return LinkedList<int>(); }
+void DependencyGraph::clear() {
+    delete[] vertices;     // each Vertex's lists free their own nodes
+    vertices = nullptr;
+    capacity = 0;
+    vertexCount = 0;
+}
+void DependencyGraph::grow(int minCapacity) {
+    int newCapacity = (capacity == 0) ? 16 : capacity;
+    while (newCapacity < minCapacity) {
+        newCapacity = newCapacity * 2;
+    }
+    Vertex* bigger = new Vertex[newCapacity];
+    for (int i = 0; i < capacity; i++) {
+        bigger[i] = vertices[i];
+    }
+    delete[] vertices;
+    vertices = bigger;
+    capacity = newCapacity;
+}
 
 void DependencyGraph::display(const TaskStore& store) const {
     (void)store;
