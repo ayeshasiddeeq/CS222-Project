@@ -82,8 +82,20 @@ bool DependencyGraph::removeDependency(int p, int d) {
     return true;
 }
 bool DependencyGraph::wouldCreateCycle(int p, int d) const { (void)p; (void)d; return false; /* TODO(B) */ }
-LinkedList<int> DependencyGraph::prerequisitesOf(int id) const { (void)id; return LinkedList<int>(); }
-LinkedList<int> DependencyGraph::dependentsOf(int id) const { (void)id; return LinkedList<int>(); }
+LinkedList<int> DependencyGraph::prerequisitesOf(int id) const {
+    Vertex* v = findVertex(id);
+    if (v == nullptr) {
+        return LinkedList<int>();
+    }
+    return v->inEdge;
+}
+LinkedList<int> DependencyGraph::dependentsOf(int id) const {
+    Vertex* v = findVertex(id);
+    if (v == nullptr) {
+        return LinkedList<int>();
+    }
+    return v->outEdge;
+}
 LinkedList<int> DependencyGraph::allDependents(int id) const { (void)id; return LinkedList<int>(); }
 bool DependencyGraph::hasCycle() const { return false; /* TODO(B) */ }
 bool DependencyGraph::topologicalOrder(LinkedList<int>& order) const { (void)order; return false; }
@@ -109,8 +121,49 @@ void DependencyGraph::grow(int minCapacity) {
 }
 
 void DependencyGraph::display(const TaskStore& store) const {
-    (void)store;
-    std::cout << "(dependency graph not implemented yet)\n"; // TODO(B)
+    if (vertexCount == 0) {
+        std::cout << "No tasks yet.\n";
+        return;
+    }
+    std::cout << "\n--- Dependencies (A -> B means A must finish before B) ---\n";
+    bool foundAny = false;
+    for (int id = 1; id < capacity; id++) {
+        if (!vertices[id].used || vertices[id].outEdge.isEmpty()) {
+            continue;
+        }
+        foundAny = true;
+        const Task* t = store.find(id);
+        std::cout << "[" << id << "] " << (t ? t->title : "?") << "  ->  ";
+
+        bool first = true;
+        for (LinkedList<int>::Node* n = vertices[id].outEdge.begin(); n != nullptr; n = n->next) {
+            const Task* d = store.find(n->data);
+            if (!first) {
+                std::cout << ", ";
+            }
+            std::cout << "[" << n->data << "] " << (d ? d->title : "?");
+            first = false;
+        }
+        std::cout << "\n";
+    }
+    if (!foundAny) {
+        std::cout << "No dependencies added yet.\n";
+    }
 }
 
-LinkedList<Edge> DependencyGraph::getAllEdges() const { return LinkedList<Edge>(); /* TODO(B) */ }
+
+LinkedList<Edge> DependencyGraph::getAllEdges() const {
+    LinkedList<Edge> edges;
+    for (int id = 1; id < capacity; id++) {
+        if (!vertices[id].used) {
+            continue;
+        }
+        for (LinkedList<int>::Node* n = vertices[id].outEdge.begin(); n != nullptr; n = n->next) {
+            Edge e;
+            e.from = id;
+            e.to = n->data;
+            edges.pushBack(e);
+        }
+    }
+    return edges;
+}
