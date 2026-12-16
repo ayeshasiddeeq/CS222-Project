@@ -24,8 +24,37 @@ void DependencyGraph::addTask(int id) {
     }
 }
 LinkedList<Edge> DependencyGraph::removeTask(int id) { (void)id; return LinkedList<Edge>(); /* TODO(B) */ }
-bool DependencyGraph::addDependency(int p, int d) { (void)p; (void)d; return false; /* TODO(B) */ }
-bool DependencyGraph::removeDependency(int p, int d) { (void)p; (void)d; return false; /* TODO(B) */ }
+bool DependencyGraph::addDependency(int p, int d) {
+    if (p == d) {
+        return false;                  // a task cannot depend on itself
+    }
+    Vertex* pre = findVertex(p);
+    Vertex* dep = findVertex(d);
+    if (pre == nullptr || dep == nullptr) {
+        return false;                  // one of the tasks does not exist
+    }
+    if (pre->outEdge.contains(d)) {
+        return false;                  // edge is already there
+    }
+    if (wouldCreateCycle(p, d)) {
+        return false;                  // would make a circular dependency
+    }
+    pre->outEdge.pushBack(d);
+    dep->inEdge.pushBack(p);
+    return true;
+}
+bool DependencyGraph::removeDependency(int p, int d) {
+    Vertex* pre = findVertex(p);
+    Vertex* dep = findVertex(d);
+    if (pre == nullptr || dep == nullptr) {
+        return false;
+    }
+    if (!pre->outEdge.remove(d)) {
+        return false;
+    }
+    dep->inEdge.remove(p);
+    return true;
+}
 bool DependencyGraph::wouldCreateCycle(int p, int d) const { (void)p; (void)d; return false; /* TODO(B) */ }
 LinkedList<int> DependencyGraph::prerequisitesOf(int id) const { (void)id; return LinkedList<int>(); }
 LinkedList<int> DependencyGraph::dependentsOf(int id) const { (void)id; return LinkedList<int>(); }
@@ -59,4 +88,3 @@ void DependencyGraph::display(const TaskStore& store) const {
 }
 
 LinkedList<Edge> DependencyGraph::getAllEdges() const { return LinkedList<Edge>(); /* TODO(B) */ }
-void DependencyGraph::clear() { /* TODO(B) */ }
