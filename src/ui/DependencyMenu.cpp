@@ -96,7 +96,7 @@ void App::removeDependencyFlow() {
     }
 
     Operation op;
-    op.type = Op Type::REMOVE_DEPENDENCY;
+    op.type = OpType::REMOVE_DEPENDENCY;
     op.edge.from = pre;
     op.edge.to = dep;
     undo.record(op);
