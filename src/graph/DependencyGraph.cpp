@@ -82,13 +82,20 @@ bool DependencyGraph::removeDependency(int p, int d) {
     dep->inEdge.remove(p);
     return true;
 }
-bool DependencyGraph::wouldCreateCycle(int p, int d) const { (void)p; (void)d; return false; /* TODO(B) */ }
-LinkedList<int> DependencyGraph::prerequisitesOf(int id) const {
-    Vertex* v = findVertex(id);
-    if (v == nullptr) {
-        return LinkedList<int>();
+bool DependencyGraph::wouldCreateCycle(int p, int d) const {
+    if (p == d) {
+        return true;
     }
-    return v->inEdge;
+    if (findVertex(p) == nullptr || findVertex(d) == nullptr) {
+        return false;
+    }
+    bool* visited = new bool[capacity];
+    for (int i = 0; i < capacity; i++) {
+        visited[i] = false;
+    }
+    bool result = canReach(d, p, visited);
+    delete[] visited;
+    return result;
 }
 LinkedList<int> DependencyGraph::dependentsOf(int id) const {
     Vertex* v = findVertex(id);
@@ -127,6 +134,19 @@ LinkedList<int> DependencyGraph::allDependents(int id) const {
 
     delete[] visited;
     return result;
+}
+bool DependencyGraph::canReach(int from, int target, bool* visited) const {
+    if (from == target) {
+        return true;
+    }
+    visited[from] = true;
+    Vertex* v = findVertex(from);
+    for (LinkedList<int>::Node* n = v->outEdge.begin(); n != nullptr; n = n->next) {
+        if (!visited[n->data] && canReach(n->data, target, visited)) {
+            return true;
+        }
+    }
+    return false;
 }
 
 bool DependencyGraph::hasCycle() const { return false; /* TODO(B) */ }
