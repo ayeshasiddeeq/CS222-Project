@@ -98,6 +98,13 @@ bool DependencyGraph::wouldCreateCycle(int p, int d) const {
     delete[] visited;
     return result;
 }
+LinkedList<int> DependencyGraph::prerequisitesOf(int id) const {
+    Vertex* v = findVertex(id);
+    if (v == nullptr) {
+        return LinkedList<int>();
+    }
+    return v->inEdge;
+}
 LinkedList<int> DependencyGraph::dependentsOf(int id) const {
     Vertex* v = findVertex(id);
     if (v == nullptr) {

@@ -17,8 +17,8 @@ public:
 
     void enqueue(const T& value) {
         Node* newNode = new Node;
-        node->data = value;
-        node->next = nullptr;
+        newNode->data = value;
+        newNode->next = nullptr;
         if (rear == nullptr) {
             rear = newNode;
             front = newNode;
