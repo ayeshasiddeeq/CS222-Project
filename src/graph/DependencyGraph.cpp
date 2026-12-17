@@ -2,6 +2,7 @@
 #include "DependencyGraph.h"
 #include "../core/TaskStore.h"
 #include "../ds/LinkedQueue.h"
+#include "../ds/ArrayQueue.h"
 #include <iostream>
 
 DependencyGraph::DependencyGraph() {}
@@ -82,13 +83,20 @@ bool DependencyGraph::removeDependency(int p, int d) {
     dep->inEdge.remove(p);
     return true;
 }
-bool DependencyGraph::wouldCreateCycle(int p, int d) const { (void)p; (void)d; return false; /* TODO(B) */ }
-LinkedList<int> DependencyGraph::prerequisitesOf(int id) const {
-    Vertex* v = findVertex(id);
-    if (v == nullptr) {
-        return LinkedList<int>();
+bool DependencyGraph::wouldCreateCycle(int p, int d) const {
+    if (p == d) {
+        return true;
     }
-    return v->inEdge;
+    if (findVertex(p) == nullptr || findVertex(d) == nullptr) {
+        return false;
+    }
+    bool* visited = new bool[capacity];
+    for (int i = 0; i < capacity; i++) {
+        visited[i] = false;
+    }
+    bool result = canReach(d, p, visited);
+    delete[] visited;
+    return result;
 }
 LinkedList<int> DependencyGraph::dependentsOf(int id) const {
     Vertex* v = findVertex(id);
@@ -128,9 +136,83 @@ LinkedList<int> DependencyGraph::allDependents(int id) const {
     delete[] visited;
     return result;
 }
+bool DependencyGraph::canReach(int from, int target, bool* visited) const {
+    if (from == target) {
+        return true;
+    }
+    visited[from] = true;
+    Vertex* v = findVertex(from);
+    for (LinkedList<int>::Node* n = v->outEdge.begin(); n != nullptr; n = n->next) {
+        if (!visited[n->data] && canReach(n->data, target, visited)) {
+            return true;
+        }
+    }
+    return false;
+}
+bool DependencyGraph::dfsFindCycle(int id, int* colour) const {
+    colour[id] = 1;   // grey: we are exploring this task now
+    Vertex* v = findVertex(id);
+    for (LinkedList<int>::Node* n = v->outEdge.begin(); n != nullptr; n = n->next) {
+        int next = n->data;
+        if (colour[next] == 1) {
+            return true;                       // back to a grey task: cycle
+        }
+        if (colour[next] == 0 && dfsFindCycle(next, colour)) {
+            return true;
+        }
+    }
+    colour[id] = 2;   // black: finished, no cycle through here
+    return false;
+}
 
-bool DependencyGraph::hasCycle() const { return false; /* TODO(B) */ }
-bool DependencyGraph::topologicalOrder(LinkedList<int>& order) const { (void)order; return false; }
+bool DependencyGraph::hasCycle() const {
+    int* colour = new int[capacity];
+    for (int i = 0; i < capacity; i++) {
+        colour[i] = 0;   // white
+    }
+    bool found = false;
+    for (int id = 1; id < capacity && !found; id++) {
+        if (vertices[id].used && colour[id] == 0) {
+            found = dfsFindCycle(id, colour);
+        }
+    }
+    delete[] colour;
+    return found;
+}
+bool DependencyGraph::topologicalOrder(LinkedList<int>& order) const {
+    order.clear();
+    if (vertexCount == 0) {
+        return true;
+    }
+
+    // in-degree = number of prerequisites still waiting
+    int* inDegree = new int[capacity];
+    ArrayQueue<int> queue;
+    for (int id = 0; id < capacity; id++) {
+        inDegree[id] = 0;
+        if (vertices[id].used) {
+            inDegree[id] = vertices[id].inEdge.size();
+            if (inDegree[id] == 0) {
+                queue.enqueue(id);       // no prerequisites: can go first
+            }
+        }
+    }
+
+    int current;
+    while (queue.dequeue(current)) {
+        order.pushBack(current);
+        Vertex* v = findVertex(current);
+        for (LinkedList<int>::Node* n = v->outEdge.begin(); n != nullptr; n = n->next) {
+            inDegree[n->data]--;
+            if (inDegree[n->data] == 0) {
+                queue.enqueue(n->data);
+            }
+        }
+    }
+
+    delete[] inDegree;
+    return order.size() == vertexCount;   // fewer = some tasks are in a cycle
+}
 LinkedList<int> DependencyGraph::readyTasks(const TaskStore& store) const {
     LinkedList<int> ready;
     for (int id = 1; id < capacity; id++) {
