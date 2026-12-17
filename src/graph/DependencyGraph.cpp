@@ -2,6 +2,7 @@
 #include "DependencyGraph.h"
 #include "../core/TaskStore.h"
 #include "../ds/LinkedQueue.h"
+#include "../ds/ArrayQueue.h"
 #include <iostream>
 
 DependencyGraph::DependencyGraph() {}
@@ -178,7 +179,40 @@ bool DependencyGraph::hasCycle() const {
     delete[] colour;
     return found;
 }
-bool DependencyGraph::topologicalOrder(LinkedList<int>& order) const { (void)order; return false; }
+bool DependencyGraph::topologicalOrder(LinkedList<int>& order) const {
+    order.clear();
+    if (vertexCount == 0) {
+        return true;
+    }
+
+    // in-degree = number of prerequisites still waiting
+    int* inDegree = new int[capacity];
+    ArrayQueue<int> queue;
+    for (int id = 0; id < capacity; id++) {
+        inDegree[id] = 0;
+        if (vertices[id].used) {
+            inDegree[id] = vertices[id].inEdge.size();
+            if (inDegree[id] == 0) {
+                queue.enqueue(id);       // no prerequisites: can go first
+            }
+        }
+    }
+
+    int current;
+    while (queue.dequeue(current)) {
+        order.pushBack(current);
+        Vertex* v = findVertex(current);
+        for (LinkedList<int>::Node* n = v->outEdge.begin(); n != nullptr; n = n->next) {
+            inDegree[n->data]--;
+            if (inDegree[n->data] == 0) {
+                queue.enqueue(n->data);
+            }
+        }
+    }
+
+    delete[] inDegree;
+    return order.size() == vertexCount;   // fewer = some tasks are in a cycle
+}
 LinkedList<int> DependencyGraph::readyTasks(const TaskStore& store) const {
     LinkedList<int> ready;
     for (int id = 1; id < capacity; id++) {
