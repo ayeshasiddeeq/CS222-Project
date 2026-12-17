@@ -4,6 +4,7 @@
 #include <iostream>
 
 static void showReadyTasks(const TaskStore& store, const DependencyGraph& graph);
+static void showAllDependents(const TaskStore& store, const DependencyGraph& graph);
 
 void App::dependencyMenu() {
     while (true) {
@@ -21,7 +22,7 @@ void App::dependencyMenu() {
             case 2: removeDependencyFlow(); break;
             case 3: graph.display(store); break;
             case 4: showReadyTasks(store, graph); break;
-            case 5: /* TODO(B): ask id, print graph.allDependents(id) */ break;
+            case 5: showAllDependents(store, graph); break;
             case 6: /* TODO(B): graph.hasCycle() */ break;
             case 7: /* TODO(B): graph.topologicalOrder(...) */ break;
             case 0: return;
@@ -124,3 +125,22 @@ static void showReadyTasks(const TaskStore& store, const DependencyGraph& graph)
     printIdList(store, ready);
 }
 
+static void showAllDependents(const TaskStore& store, const DependencyGraph& graph) {
+    int id = Input::readInt("Task id (0 to cancel): ", 0, 1000000);
+    if (id == 0) {
+        return;
+    }
+    if (!store.exists(id)) {
+        std::cout << "No task with id " << id << ".\n";
+        return;
+    }
+    LinkedList<int> all = graph.allDependents(id);
+    if (all.isEmpty()) {
+        std::cout << "No other task depends on this one.\n";
+        return;
+    }
+    std::cout << all.size() << " task(s) depend on ";
+    printTaskName(store, id);
+    std::cout << " (directly or indirectly):\n";
+    printIdList(store, all);
+}
