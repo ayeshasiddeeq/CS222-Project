@@ -62,3 +62,68 @@ void showReadyQueue(const TaskStore& store, const DependencyGraph& graph) {
         position++;
     }
 }
+
+static bool comesBefore(const Task& a, const Task& b, SortKey key) {
+    if (key == SortKey::PRIORITY) {
+        if (a.priority != b.priority) {
+            return a.priority < b.priority;
+        }
+    } else if (key == SortKey::DEADLINE) {
+        // tasks with no deadline go to the end
+        if (a.deadline.isSet() != b.deadline.isSet()) {
+            return a.deadline.isSet();
+        }
+        if (a.deadline.isSet() && !(a.deadline == b.deadline)) {
+            return a.deadline < b.deadline;
+        }
+    } else {
+        if (a.duration != b.duration) {
+            return a.duration < b.duration;
+        }
+    }
+    return a.id < b.id;   // tie: smaller id first
+}
+
+static void insertionSort(Task arr[], int n, SortKey key) {
+    for (int i = 1; i < n; i++) {
+        Task current = arr[i];
+        int j = i - 1;
+        while (j >= 0 && comesBefore(current, arr[j], key)) {
+            arr[j + 1] = arr[j];   // shift bigger items one place right
+            j--;
+        }
+        arr[j + 1] = current;
+    }
+}
+void showSorted(const TaskStore& store, SortKey key) {
+    int count = store.count();
+    if (count == 0) {
+        std::cout << "No tasks yet.\n";
+        return;
+    }
+
+    Task* arr = new Task[count];
+    LinkedList<int> ids = store.allIds();
+    int i = 0;
+    for (LinkedList<int>::Node* n = ids.begin(); n != nullptr; n = n->next) {
+        arr[i] = *store.find(n->data);
+        i++;
+    }
+
+    insertionSort(arr, count, key);
+    const char* algorithm = "insertion sort";
+
+    const char* keyName = "priority";
+    if (key == SortKey::DEADLINE) keyName = "deadline";
+    if (key == SortKey::DURATION) keyName = "duration";
+
+    std::cout << "\n--- Tasks sorted by " << keyName << " (" << algorithm << ") ---\n";
+    for (int k = 0; k < count; k++) {
+        std::cout << "[" << arr[k].id << "] " << arr[k].title
+                  << " | P" << arr[k].priority
+                  << " | due " << arr[k].deadline.toString()
+                  << " | " << arr[k].duration << " day(s)"
+                  << " | " << statusToString(arr[k].status) << "\n";
+    }
+    delete[] arr;
+}
