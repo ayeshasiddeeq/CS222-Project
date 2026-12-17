@@ -5,6 +5,7 @@
 
 static void showReadyTasks(const TaskStore& store, const DependencyGraph& graph);
 static void showAllDependents(const TaskStore& store, const DependencyGraph& graph);
+static void showCycleCheck(const DependencyGraph& graph);
 
 void App::dependencyMenu() {
     while (true) {
@@ -23,7 +24,7 @@ void App::dependencyMenu() {
             case 3: graph.display(store); break;
             case 4: showReadyTasks(store, graph); break;
             case 5: showAllDependents(store, graph); break;
-            case 6: /* TODO(B): graph.hasCycle() */ break;
+            case 6: showCycleCheck(graph); break;
             case 7: /* TODO(B): graph.topologicalOrder(...) */ break;
             case 0: return;
         }
@@ -144,3 +145,14 @@ static void showAllDependents(const TaskStore& store, const DependencyGraph& gra
     std::cout << " (directly or indirectly):\n";
     printIdList(store, all);
 }
+
+static void showCycleCheck(const DependencyGraph& graph) {
+    if (graph.hasCycle()) {
+        std::cout << "Circular dependency found! Some tasks wait for each other,\n"
+                  << "so they can never start. Remove one of those dependencies.\n";
+    } else {
+        std::cout << "No circular dependencies.\n"
+                  << "(New dependencies that would create one are always refused.)\n";
+    }
+}
+

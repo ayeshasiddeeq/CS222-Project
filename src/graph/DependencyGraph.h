@@ -30,6 +30,9 @@ public:
     // Feature 7: not completed + every prerequisite completed
     LinkedList<int> readyTasks(const TaskStore& store) const;
 
+    bool canReach(int from, int target, bool* visited) const;
+    bool dfsFindCycle(int id, int* colour) const;
+
     void display(const TaskStore& store) const;     // Feature 6
     LinkedList<Edge> getAllEdges() const;           // used by FileManager::save
     void clear();
