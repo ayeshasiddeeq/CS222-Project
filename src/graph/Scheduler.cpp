@@ -6,124 +6,162 @@
 #include <iostream>
 
 namespace Scheduler {
+    int criticalPath(const TaskStore& store, const DependencyGraph& graph, LinkedList<int>& path) {
+        (void)store; (void)graph; (void)path;
+        return -1;                                         // TODO(B)
 
-void showReadyQueue(const TaskStore& store, const DependencyGraph& graph) {
-    (void)store; (void)graph;
-    std::cout << "(ready queue not implemented yet)\n"; // TODO(B)
-}
-
-void showSorted(const TaskStore& store, SortKey key) {
-    (void)store; (void)key;
-    std::cout << "(sorting not implemented yet)\n";     // TODO(B)
-}
-
-int criticalPath(const TaskStore& store, const DependencyGraph& graph, LinkedList<int>& path) {
-    (void)store; (void)graph; (void)path;
-    return -1;                                         // TODO(B)
-}
-
-}
-
-struct ReadyTaskLess {
-    bool operator()(const Task& a, const Task& b) const {
-        if (a.priority != b.priority) {
-            return a.priority < b.priority;
-        }
-        if (a.deadline.isSet() != b.deadline.isSet()) {
-            return a.deadline.isSet();
-        }
-        if (a.deadline.isSet() && !(a.deadline == b.deadline)) {
-            return a.deadline < b.deadline;
-        }
-        return a.id < b.id;
-    }
-};
-
-void showReadyQueue(const TaskStore& store, const DependencyGraph& graph) {
-    LinkedList<int> ready = graph.readyTasks(store);
-    if (ready.isEmpty()) {
-        std::cout << "No tasks are ready to start right now.\n";
-        return;
     }
 
-    MinHeap<Task, ReadyTaskLess> heap;
-    for (LinkedList<int>::Node* n = ready.begin(); n != nullptr; n = n->next) {
-        heap.push(*store.find(n->data));
-    }
+    struct ReadyTaskLess {
+        bool operator()(const Task& a, const Task& b) const {
+            if (a.priority != b.priority) {
+                return a.priority < b.priority;
+            }
+            if (a.deadline.isSet() != b.deadline.isSet()) {
+                return a.deadline.isSet();
+            }
+            if (a.deadline.isSet() && !(a.deadline == b.deadline)) {
+                return a.deadline < b.deadline;
+            }
+            return a.id < b.id;
+        }
+    };
 
-    std::cout << "\n--- Ready tasks, most urgent first ---\n";
-    int position = 1;
-    Task t;
-    while (heap.pop(t)) {
-        std::cout << position << ". [" << t.id << "] " << t.title
-                  << " | P" << t.priority
-                  << " | due " << t.deadline.toString()
-                  << " | " << t.duration << " day(s)\n";
-        position++;
-    }
-}
+    void showReadyQueue(const TaskStore& store, const DependencyGraph& graph) {
+        LinkedList<int> ready = graph.readyTasks(store);
+        if (ready.isEmpty()) {
+            std::cout << "No tasks are ready to start right now.\n";
+            return;
+        }
 
-static bool comesBefore(const Task& a, const Task& b, SortKey key) {
-    if (key == SortKey::PRIORITY) {
-        if (a.priority != b.priority) {
-            return a.priority < b.priority;
+        MinHeap<Task, ReadyTaskLess> heap;
+        for (LinkedList<int>::Node* n = ready.begin(); n != nullptr; n = n->next) {
+            heap.push(*store.find(n->data));
         }
-    } else if (key == SortKey::DEADLINE) {
-        // tasks with no deadline go to the end
-        if (a.deadline.isSet() != b.deadline.isSet()) {
-            return a.deadline.isSet();
-        }
-        if (a.deadline.isSet() && !(a.deadline == b.deadline)) {
-            return a.deadline < b.deadline;
-        }
-    } else {
-        if (a.duration != b.duration) {
-            return a.duration < b.duration;
+
+        std::cout << "\n--- Ready tasks, most urgent first ---\n";
+        int position = 1;
+        Task t;
+        while (heap.pop(t)) {
+            std::cout << position << ". [" << t.id << "] " << t.title
+                      << " | P" << t.priority
+                      << " | due " << t.deadline.toString()
+                      << " | " << t.duration << " day(s)\n";
+            position++;
         }
     }
-    return a.id < b.id;   // tie: smaller id first
-}
 
-static void insertionSort(Task arr[], int n, SortKey key) {
-    for (int i = 1; i < n; i++) {
-        Task current = arr[i];
-        int j = i - 1;
-        while (j >= 0 && comesBefore(current, arr[j], key)) {
-            arr[j + 1] = arr[j];   // shift bigger items one place right
-            j--;
+    static bool comesBefore(const Task& a, const Task& b, SortKey key) {
+        if (key == SortKey::PRIORITY) {
+            if (a.priority != b.priority) {
+                return a.priority < b.priority;
+            }
+        } else if (key == SortKey::DEADLINE) {
+            // tasks with no deadline go to the end
+            if (a.deadline.isSet() != b.deadline.isSet()) {
+                return a.deadline.isSet();
+            }
+            if (a.deadline.isSet() && !(a.deadline == b.deadline)) {
+                return a.deadline < b.deadline;
+            }
+        } else {
+            if (a.duration != b.duration) {
+                return a.duration < b.duration;
+            }
         }
-        arr[j + 1] = current;
+        return a.id < b.id;   // tie: smaller id first
+    }
+
+    static void insertionSort(Task arr[], int n, SortKey key) {
+        for (int i = 1; i < n; i++) {
+            Task current = arr[i];
+            int j = i - 1;
+            while (j >= 0 && comesBefore(current, arr[j], key)) {
+                arr[j + 1] = arr[j];   // shift bigger items one place right
+                j--;
+            }
+            arr[j + 1] = current;
+        }
+    }
+
+    static void merge(Task arr[], Task temp[], int left, int mid, int right, SortKey key) {
+        int i = left;      // walks the left half
+        int j = mid + 1;   // walks the right half
+        int k = left;      // where the next item goes in temp
+        while (i <= mid && j <= right) {
+            if (comesBefore(arr[j], arr[i], key)) {
+                temp[k] = arr[j];
+                j++;
+            } else {
+                temp[k] = arr[i];
+                i++;
+            }
+            k++;
+        }
+        while (i <= mid) {
+            temp[k] = arr[i];
+            i++;
+            k++;
+        }
+        while (j <= right) {
+            temp[k] = arr[j];
+            j++;
+            k++;
+        }
+        for (int x = left; x <= right; x++) {
+            arr[x] = temp[x];
+        }
+    }
+
+    static void mergeSort(Task arr[], Task temp[], int left, int right, SortKey key) {
+        if (left >= right) {
+            return;   // 0 or 1 item: already sorted
+        }
+        int mid = (left + right) / 2;
+        mergeSort(arr, temp, left, mid, key);
+        mergeSort(arr, temp, mid + 1, right, key);
+        merge(arr, temp, left, mid, right, key);
+    }
+
+    void showSorted(const TaskStore& store, SortKey key) {
+        int count = store.count();
+        if (count == 0) {
+            std::cout << "No tasks yet.\n";
+            return;
+        }
+
+        Task* arr = new Task[count];
+        LinkedList<int> ids = store.allIds();
+        int i = 0;
+        for (LinkedList<int>::Node* n = ids.begin(); n != nullptr; n = n->next) {
+            arr[i] = *store.find(n->data);
+            i++;
+        }
+
+        const char* algorithm;
+        if (count <= 10) {
+            insertionSort(arr, count, key);
+            algorithm = "insertion sort";
+        } else {
+            Task* temp = new Task[count];
+            mergeSort(arr, temp, 0, count - 1, key);
+            delete[] temp;
+            algorithm = "merge sort";
+        }
+
+        const char* keyName = "priority";
+        if (key == SortKey::DEADLINE) keyName = "deadline";
+        if (key == SortKey::DURATION) keyName = "duration";
+
+        std::cout << "\n--- Tasks sorted by " << keyName << " (" << algorithm << ") ---\n";
+        for (int k = 0; k < count; k++) {
+            std::cout << "[" << arr[k].id << "] " << arr[k].title
+                      << " | P" << arr[k].priority
+                      << " | due " << arr[k].deadline.toString()
+                      << " | " << arr[k].duration << " day(s)"
+                      << " | " << statusToString(arr[k].status) << "\n";
+        }
+        delete[] arr;
     }
 }
-void showSorted(const TaskStore& store, SortKey key) {
-    int count = store.count();
-    if (count == 0) {
-        std::cout << "No tasks yet.\n";
-        return;
-    }
 
-    Task* arr = new Task[count];
-    LinkedList<int> ids = store.allIds();
-    int i = 0;
-    for (LinkedList<int>::Node* n = ids.begin(); n != nullptr; n = n->next) {
-        arr[i] = *store.find(n->data);
-        i++;
-    }
-
-    insertionSort(arr, count, key);
-    const char* algorithm = "insertion sort";
-
-    const char* keyName = "priority";
-    if (key == SortKey::DEADLINE) keyName = "deadline";
-    if (key == SortKey::DURATION) keyName = "duration";
-
-    std::cout << "\n--- Tasks sorted by " << keyName << " (" << algorithm << ") ---\n";
-    for (int k = 0; k < count; k++) {
-        std::cout << "[" << arr[k].id << "] " << arr[k].title
-                  << " | P" << arr[k].priority
-                  << " | due " << arr[k].deadline.toString()
-                  << " | " << arr[k].duration << " day(s)"
-                  << " | " << statusToString(arr[k].status) << "\n";
-    }
-    delete[] arr;
-}
