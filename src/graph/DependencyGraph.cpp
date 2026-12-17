@@ -1,6 +1,7 @@
 // OWNER: Member B
 #include "DependencyGraph.h"
 #include "../core/TaskStore.h"
+#include "../ds/LinkedQueue.h"
 #include <iostream>
 
 DependencyGraph::DependencyGraph() {}
@@ -96,7 +97,38 @@ LinkedList<int> DependencyGraph::dependentsOf(int id) const {
     }
     return v->outEdge;
 }
-LinkedList<int> DependencyGraph::allDependents(int id) const { (void)id; return LinkedList<int>(); }
+LinkedList<int> DependencyGraph::allDependents(int id) const {
+    LinkedList<int> result;
+    if (findVertex(id) == nullptr) {
+        return result;
+    }
+
+    bool* visited = new bool[capacity];
+    for (int i = 0; i < capacity; i++) {
+        visited[i] = false;
+    }
+
+    LinkedQueue<int> queue;
+    queue.enqueue(id);
+    visited[id] = true;
+
+    int current;
+    while (queue.dequeue(current)) {
+        Vertex* v = findVertex(current);
+        for (LinkedList<int>::Node* n = v->outEdge.begin(); n != nullptr; n = n->next) {
+            int next = n->data;
+            if (!visited[next]) {
+                visited[next] = true;
+                result.pushBack(next);
+                queue.enqueue(next);
+            }
+        }
+    }
+
+    delete[] visited;
+    return result;
+}
+
 bool DependencyGraph::hasCycle() const { return false; /* TODO(B) */ }
 bool DependencyGraph::topologicalOrder(LinkedList<int>& order) const { (void)order; return false; }
 LinkedList<int> DependencyGraph::readyTasks(const TaskStore& store) const {
