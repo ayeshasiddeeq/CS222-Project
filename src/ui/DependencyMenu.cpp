@@ -42,6 +42,7 @@ static void printTaskName(const TaskStore& store, int id) {
 }
 
 void App::addDependencyFlow() {
+    if (!requireManager()) return;
     std::cout << "\n--- Add dependency ---\n"
               << "Example: if task 3 must finish before task 5 can start,\n"
               << "the prerequisite is 3 and the dependent is 5.\n";
@@ -85,6 +86,7 @@ void App::addDependencyFlow() {
 }
 
 void App::removeDependencyFlow() {
+    if (!requireManager()) return;
     std::cout << "\n--- Remove dependency ---\n";
     int pre = Input::readInt("Prerequisite task id (0 to cancel): ", 0, 1000000);
     if (pre == 0) {
