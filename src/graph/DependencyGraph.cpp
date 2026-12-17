@@ -148,8 +148,36 @@ bool DependencyGraph::canReach(int from, int target, bool* visited) const {
     }
     return false;
 }
+bool DependencyGraph::dfsFindCycle(int id, int* colour) const {
+    colour[id] = 1;   // grey: we are exploring this task now
+    Vertex* v = findVertex(id);
+    for (LinkedList<int>::Node* n = v->outEdge.begin(); n != nullptr; n = n->next) {
+        int next = n->data;
+        if (colour[next] == 1) {
+            return true;                       // back to a grey task: cycle
+        }
+        if (colour[next] == 0 && dfsFindCycle(next, colour)) {
+            return true;
+        }
+    }
+    colour[id] = 2;   // black: finished, no cycle through here
+    return false;
+}
 
-bool DependencyGraph::hasCycle() const { return false; /* TODO(B) */ }
+bool DependencyGraph::hasCycle() const {
+    int* colour = new int[capacity];
+    for (int i = 0; i < capacity; i++) {
+        colour[i] = 0;   // white
+    }
+    bool found = false;
+    for (int id = 1; id < capacity && !found; id++) {
+        if (vertices[id].used && colour[id] == 0) {
+            found = dfsFindCycle(id, colour);
+        }
+    }
+    delete[] colour;
+    return found;
+}
 bool DependencyGraph::topologicalOrder(LinkedList<int>& order) const { (void)order; return false; }
 LinkedList<int> DependencyGraph::readyTasks(const TaskStore& store) const {
     LinkedList<int> ready;
