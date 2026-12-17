@@ -99,7 +99,32 @@ LinkedList<int> DependencyGraph::dependentsOf(int id) const {
 LinkedList<int> DependencyGraph::allDependents(int id) const { (void)id; return LinkedList<int>(); }
 bool DependencyGraph::hasCycle() const { return false; /* TODO(B) */ }
 bool DependencyGraph::topologicalOrder(LinkedList<int>& order) const { (void)order; return false; }
-LinkedList<int> DependencyGraph::readyTasks(const TaskStore& store) const { (void)store; return LinkedList<int>(); }
+LinkedList<int> DependencyGraph::readyTasks(const TaskStore& store) const {
+    LinkedList<int> ready;
+    for (int id = 1; id < capacity; id++) {
+        if (!vertices[id].used) {
+            continue;
+        }
+        const Task* t = store.find(id);
+        if (t == nullptr || t->isCompleted()) {
+            continue;
+        }
+
+        bool allDone = true;
+        for (LinkedList<int>::Node* n = vertices[id].inEdge.begin(); n != nullptr; n = n->next) {
+            const Task* pre = store.find(n->data);
+            if (pre != nullptr && !pre->isCompleted()) {
+                allDone = false;
+                break;
+            }
+        }
+        if (allDone) {
+            ready.pushBack(id);
+        }
+    }
+    return ready;
+}
+
 void DependencyGraph::clear() {
     delete[] vertices;     // each Vertex's lists free their own nodes
     vertices = nullptr;
