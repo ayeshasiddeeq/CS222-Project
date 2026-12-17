@@ -60,7 +60,9 @@ private:
         while (i>0) {
             int parent = (i-1)/2;
             if (less(data[i],data[parent])) {
-                swap(data[i],data[parent]);
+                T temp = data[i];
+                data[i] = data[parent];
+                data[parent] = temp;
                 i = parent;
             }
             else {
