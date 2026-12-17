@@ -15,6 +15,7 @@ std::string readLine(const std::string& prompt, bool allowEmpty) {
             std::exit(0);
         }
         for (char& c : s) if (c == '|') c = '/';   // '|' is our file separator
+    
         if (!s.empty() || allowEmpty) return s;
         std::cout << "  Input cannot be empty.\n";
     }

@@ -11,6 +11,8 @@
 #include "../core/FileManager.h"
 #include "../graph/DependencyGraph.h"
 
+// The three kinds of user. Roles only limit what someone can do (no passwords).
+enum class Role { PROJECT_MANAGER, TEAM_MEMBER, VIEWER };
 class App {
 public:
     App();
@@ -22,6 +24,7 @@ private:
     DependencyGraph graph;
     UndoManager undo;
     FileManager files;
+    Role role = Role::PROJECT_MANAGER;
 
     // Member A - TaskMenu.cpp
     void taskMenu();            // Features 1-4, 11-12
@@ -31,6 +34,7 @@ private:
     void searchTaskFlow();
     void markStatusFlow();
     void hierarchyFlow();
+    void moveTaskFlow();        // Feature 11: change a task's parent
 
     // Member B - DependencyMenu.cpp
     void dependencyMenu();      // Features 5-10
@@ -43,4 +47,6 @@ private:
     // Shared - App.cpp
     void undoLast();
     void save();
+    void chooseRole();
+    bool requireManager() const;   // false (with a message) if not the Project Manager
 };
