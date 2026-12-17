@@ -3,6 +3,8 @@
 #include "Input.h"
 #include <iostream>
 
+static void showReadyTasks(const TaskStore& store, const DependencyGraph& graph);
+
 void App::dependencyMenu() {
     while (true) {
         std::cout << "\n--- Dependencies ---\n"
@@ -18,7 +20,7 @@ void App::dependencyMenu() {
             case 1: addDependencyFlow(); break;
             case 2: removeDependencyFlow(); break;
             case 3: graph.display(store); break;
-            case 4: /* TODO(B): print graph.readyTasks(store) */ break;
+            case 4: showReadyTasks(store, graph); break;
             case 5: /* TODO(B): ask id, print graph.allDependents(id) */ break;
             case 6: /* TODO(B): graph.hasCycle() */ break;
             case 7: /* TODO(B): graph.topologicalOrder(...) */ break;
@@ -104,5 +106,21 @@ void App::removeDependencyFlow() {
     std::cout << "Dependency removed.\n";
 }
 
+static void printIdList(const TaskStore& store, const LinkedList<int>& ids) {
+    for (LinkedList<int>::Node* n = ids.begin(); n != nullptr; n = n->next) {
+        std::cout << "  ";
+        printTaskName(store, n->data);
+        std::cout << "\n";
+    }
+}
 
+static void showReadyTasks(const TaskStore& store, const DependencyGraph& graph) {
+    LinkedList<int> ready = graph.readyTasks(store);
+    if (ready.isEmpty()) {
+        std::cout << "No tasks are ready to start right now.\n";
+        return;
+    }
+    std::cout << "\nReady to start (all prerequisites completed):\n";
+    printIdList(store, ready);
+}
 
