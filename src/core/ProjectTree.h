@@ -1,4 +1,3 @@
-// OWNER: Member A   (Features 11-12)
 // General tree (first-child / next-sibling). Root is a dummy node with id 0;
 // projects are its children, subtasks are children of tasks.
 #pragma once
@@ -29,4 +28,10 @@ private:
     };
     Node* root;
     Node* findNode(Node* start, int id) const; // recursive search
+    Node* findParent(Node* start, int id) const;          // recursive, parent of id
+    void appendChild(Node* parent, Node* child);          // add at the end of the child list
+    void unlink(Node* parent, Node* child);               // take child out of parent's list
+    void collect(Node* node, LinkedList<int>& out) const; // recursive, all descendants
+    void printNode(Node* node, const TaskStore& store, int depth) const; // recursive
+    void deleteAll(Node* node);                           // recursive, frees nodes
 };

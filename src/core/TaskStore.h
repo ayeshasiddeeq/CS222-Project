@@ -1,4 +1,3 @@
-// OWNER: Member A   (Features 1-4)
 // Holds every task. Lookup by id uses HashMap; ids are also kept in a LinkedList
 // so other modules can loop over all tasks.
 #pragma once
@@ -25,6 +24,7 @@ public:
     LinkedList<int> allIds() const;                                // copy of id list
     int count() const;
     void printTask(int id) const;                                  // Feature 4: detailed info
+    void printSummary(int id) const;                               // Feature 4: one-line info for lists
     void clear();
 
     int peekNextId() const { return nextId; }
