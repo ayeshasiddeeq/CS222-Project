@@ -3,14 +3,71 @@
 #include "../core/TaskStore.h"
 #include "DependencyGraph.h"
 #include "../ds/MinHeap.h"
+#include "../ds/ArrayStack.h"
 #include <iostream>
 
 namespace Scheduler {
     int criticalPath(const TaskStore& store, const DependencyGraph& graph, LinkedList<int>& path) {
-        (void)store; (void)graph; (void)path;
-        return -1;                                         // TODO(B)
-
+    path.clear();
+    LinkedList<int> order;
+    if (!graph.topologicalOrder(order)) {
+        return -1;
     }
+    if (order.isEmpty()) {
+        return 0;
+    }
+
+
+    int size = store.peekNextId();
+    int* finish = new int[size];
+    int* previous = new int[size];
+    for (int i = 0; i < size; i++) {
+        finish[i] = 0;
+        previous[i] = 0;
+    }
+
+    int lastTask = 0;
+    for (LinkedList<int>::Node* n = order.begin(); n != nullptr; n = n->next) {
+        int id = n->data;
+        if (id >= size) {
+            continue;
+        }
+        const Task* t = store.find(id);
+        int duration = (t != nullptr) ? t->duration : 0;
+
+        int longestBefore = 0;
+        LinkedList<int> pre = graph.prerequisitesOf(id);
+        for (LinkedList<int>::Node* p = pre.begin(); p != nullptr; p = p->next) {
+            if (p->data < size && finish[p->data] > longestBefore) {
+                longestBefore = finish[p->data];
+                previous[id] = p->data;
+            }
+        }
+        finish[id] = longestBefore + duration;
+
+        if (lastTask == 0 || finish[id] > finish[lastTask]) {
+            lastTask = id;
+        }
+    }
+
+    int total = finish[lastTask];
+
+    ArrayStack<int> stack;
+    int current = lastTask;
+    while (current != 0) {
+        stack.push(current);
+        current = previous[current];
+    }
+    int id;
+    while (stack.pop(id)) {
+        path.pushBack(id);
+    }
+
+    delete[] finish;
+    delete[] previous;
+    return total;
+}
+
 
     struct ReadyTaskLess {
         bool operator()(const Task& a, const Task& b) const {
@@ -77,7 +134,7 @@ namespace Scheduler {
             Task current = arr[i];
             int j = i - 1;
             while (j >= 0 && comesBefore(current, arr[j], key)) {
-                arr[j + 1] = arr[j];   // shift bigger items one place right
+                arr[j + 1] = arr[j];
                 j--;
             }
             arr[j + 1] = current;
@@ -85,9 +142,9 @@ namespace Scheduler {
     }
 
     static void merge(Task arr[], Task temp[], int left, int mid, int right, SortKey key) {
-        int i = left;      // walks the left half
-        int j = mid + 1;   // walks the right half
-        int k = left;      // where the next item goes in temp
+        int i = left;
+        int j = mid + 1;
+        int k = left;
         while (i <= mid && j <= right) {
             if (comesBefore(arr[j], arr[i], key)) {
                 temp[k] = arr[j];
@@ -115,7 +172,7 @@ namespace Scheduler {
 
     static void mergeSort(Task arr[], Task temp[], int left, int right, SortKey key) {
         if (left >= right) {
-            return;   // 0 or 1 item: already sorted
+            return;
         }
         int mid = (left + right) / 2;
         mergeSort(arr, temp, left, mid, key);
