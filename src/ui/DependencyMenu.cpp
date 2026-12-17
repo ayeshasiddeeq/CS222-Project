@@ -6,6 +6,7 @@
 static void showReadyTasks(const TaskStore& store, const DependencyGraph& graph);
 static void showAllDependents(const TaskStore& store, const DependencyGraph& graph);
 static void showCycleCheck(const DependencyGraph& graph);
+static void showExecutionOrder(const TaskStore& store, const DependencyGraph& graph);
 
 void App::dependencyMenu() {
     while (true) {
@@ -25,7 +26,7 @@ void App::dependencyMenu() {
             case 4: showReadyTasks(store, graph); break;
             case 5: showAllDependents(store, graph); break;
             case 6: showCycleCheck(graph); break;
-            case 7: /* TODO(B): graph.topologicalOrder(...) */ break;
+            case 7: showExecutionOrder(store, graph); break;
             case 0: return;
         }
     }
@@ -155,4 +156,25 @@ static void showCycleCheck(const DependencyGraph& graph) {
                   << "(New dependencies that would create one are always refused.)\n";
     }
 }
+
+static void showExecutionOrder(const TaskStore& store, const DependencyGraph& graph) {
+    LinkedList<int> order;
+    if (!graph.topologicalOrder(order)) {
+        std::cout << "There is no valid order because of a circular dependency.\n";
+        return;
+    }
+    if (order.isEmpty()) {
+        std::cout << "No tasks yet.\n";
+        return;
+    }
+    std::cout << "\nA valid order to do the tasks in:\n";
+    int position = 1;
+    for (LinkedList<int>::Node* n = order.begin(); n != nullptr; n = n->next) {
+        std::cout << "  " << position << ". ";
+        printTaskName(store, n->data);
+        std::cout << "\n";
+        position++;
+    }
+}
+
 
