@@ -1,48 +1,32 @@
-# Task Dependency Manager (CS-222 DSA Semester Project)
+# Task Dependency Manager
 
-A C++ console application to organise projects and tasks, track dependencies between
-them, detect circular dependencies, find a valid execution order and the critical path,
-and report progress. Data is saved to text files in `data/`.
+Our DSA (CS-222) semester project. It is a C++ console program for managing
+tasks in a project. You can add tasks and subtasks, set which tasks depend on
+others, see which tasks are ready to start, find a valid order to do them,
+find the critical path, and see a progress report. Data is saved in text files.
 
-## Build and run
+## How to run
 
-```bash
-make            # or: g++ -std=c++17 -Wall -Isrc src/*.cpp src/*/*.cpp -o tdm
-./tdm           # Windows: tdm.exe
-```
+Open the folder in CLion and run `tdm`. Set the working directory to the
+project folder so it can find the `data` folder.
 
-To start with demo data: copy `data/sample/tasks.txt` and `data/sample/dependencies.txt` into `data/`.
+To try it with example data, copy the two files from `data/sample/` into `data/`.
 
-## Code layout
+## Data structures we used
 
-| Folder | What is in it | Owner |
-|---|---|---|
-| `src/common/` | `Task`, `Date`, `Edge`, `Operation` - the shared contract | Both (change by agreement) |
-| `src/ds/` | Our own data structures: linked list, hash map, stacks, queues, min-heap | `LinkedList` shared, rest split |
-| `src/core/` | Task store, project tree, undo, file handling | Member A |
-| `src/graph/` | Dependency graph, scheduling (Member B); reports (Member A) | Split by file |
-| `src/ui/` | Main menu (`App.cpp`) and one menu file per owner | Split by file |
-
-## Data structures and algorithms used
-
-| Concept | Where |
-|---|---|
-| Hash map (separate chaining) | `ds/HashMap.h` -> `TaskStore` (find task by id) |
-| Singly linked list | `ds/LinkedList.h` -> id lists, adjacency lists |
-| Stack (linked list) | `ds/LinkedStack.h` -> undo |
-| Stack (array) | `ds/ArrayStack.h` -> critical path / DFS |
-| Queue (array, circular) | `ds/ArrayQueue.h` -> topological sort (Kahn) |
-| Queue (linked list) | `ds/LinkedQueue.h` -> BFS of indirect dependents |
-| Priority queue (binary heap) | `ds/MinHeap.h` -> ready-to-start tasks |
-| General tree + recursion | `core/ProjectTree` -> project / subtask hierarchy |
-| Directed graph, DFS, BFS | `graph/DependencyGraph` -> cycles, topo sort, dependents |
-| Merge sort / insertion sort | `graph/Scheduler` -> sort by priority, deadline, duration |
-| Linear search | `TaskStore::searchByTitle` |
-| File handling | `core/FileManager` |
+- Hash map: storing tasks by ID
+- Linked list: task lists and graph adjacency lists
+- Stack (linked list): undo
+- Stack (array): critical path
+- Queue (array): topological sort (Kahn's algorithm)
+- Queue (linked list): BFS to find all dependent tasks
+- Min-heap: priority queue of ready tasks
+- Tree: projects and subtasks
+- Graph with DFS and BFS: dependencies and cycle detection
+- Merge sort and insertion sort: sorting tasks
 
 ## Team
 
-| Member | Modules |
-|---|---|
-| Member A | Tasks, hierarchy tree, reports, undo, file I/O, user roles |
-| Member B | Dependency graph, cycles, topological sort, priority queue, sorting, critical path |
+- Ayesha: dependency graph, cycle detection, topological sort, priority queue,
+  sorting, critical path
+- Aqsa Akbar: tasks, project hierarchy, reports, undo, file saving, user roles
