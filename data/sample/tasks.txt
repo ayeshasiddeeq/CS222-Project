@@ -1,7 +1,15 @@
-NEXT_ID|7
-1|Semester Project|Task Dependency Manager|1|18/12/2026|0|1|0
-2|Design structs|Shared Task struct and headers|1|12/12/2026|1|2|1
-3|Task store|HashMap + CRUD|2|13/12/2026|2|0|1
-4|Dependency graph|Adjacency list + cycles|2|14/12/2026|2|0|1
-5|File handling|Save and load|3|15/12/2026|1|0|1
-6|Report|Documentation and screenshots|2|17/12/2026|2|0|1
+NEXT_ID|15
+1|Website Launch|Company website from scratch|1|15/01/2027|1|1|0
+2|Gather requirements|Meet client and list pages|1|10/12/2026|3|2|1
+3|Design UI mockups|Figma designs for all pages|2|16/12/2026|4|2|1
+4|Set up database|Tables for users and orders|2|17/12/2026|2|1|1
+5|Build backend API|Login, orders and payments|1|22/12/2026|6|0|1
+6|Build frontend pages|Home, shop and cart pages|2|24/12/2026|5|0|1
+7|Testing|Test every page and API|1|05/01/2027|3|0|1
+8|Deploy to server|Upload and go live|1|10/01/2027|1|0|1
+9|Campus Tech Fest|Two-day university event|2|20/01/2027|1|0|0
+10|Book the venue|Reserve the main hall|1|19/12/2026|1|0|9
+11|Invite speakers|Email five guest speakers|2|28/12/2026|4|0|9
+12|Design posters|Poster and social media post|3|30/12/2026|2|0|9
+13|Print posters|Print 50 copies|4|05/01/2027|1|0|12
+14|Sell tickets|Online and at the stall|3|15/01/2027|7|0|9
